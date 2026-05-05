@@ -1,7 +1,9 @@
+using System.Runtime.CompilerServices;
+using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-public class NewMonoBehaviourScript : MonoBehaviour
+public class PlayerController : MonoBehaviour
 {
     [Header("References")]
     [SerializeField] private Transform _orientationTransform;
@@ -32,6 +34,7 @@ public class NewMonoBehaviourScript : MonoBehaviour
    private StateController _stateController;
    private Rigidbody _playerRigidbody;
 
+private float _startingMovementSpeed, _startingJumpForce;
 private float _horizontalInput, _verticalInput;
 private Vector3 _movementDirection;
 private bool _isSliding;
@@ -43,6 +46,9 @@ private bool _isSliding;
         _stateController = GetComponent<StateController>();
         _playerRigidbody = GetComponent<Rigidbody>();
         _playerRigidbody.freezeRotation = true;
+
+        _startingMovementSpeed = _movementSpeed;
+        _startingJumpForce = _jumpForce;
     }
 
 private void Update()
@@ -161,6 +167,7 @@ private void limitPlayerSpeed()
         _canJump = true;
     }
 
+       #region Helper Functions
     private bool  IsGrounded()
     {
         return Physics.Raycast(transform.position, Vector3.down, _playerHeight * 0.5f + 0.2f, _groundLayer);
@@ -174,5 +181,35 @@ private void limitPlayerSpeed()
     private bool IsSliding()
     {
         return _isSliding;
+        }
+
+       public void SetMovementSpeed(float Speed, float duration)
+        {
+            _movementSpeed += Speed;
+            Invoke (nameof(ResetMovementSpeed), duration);
+            
+        }
+
+    private void ResetMovementSpeed() 
+    {
+        _movementSpeed = _startingMovementSpeed;
     }
-}
+
+         public  void SetJumpForce(float Force, float duration)
+          {
+                _jumpForce += Force; 
+                Invoke (nameof(ResetJumpForce), duration);
+          } 
+       
+
+       private void ResetJumpForce()
+         {
+            _jumpForce = _startingJumpForce;
+         }  
+
+
+        #endregion
+        
+
+    }
+
