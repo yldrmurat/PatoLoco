@@ -207,6 +207,11 @@ private void limitPlayerSpeed()
             _jumpForce = _startingJumpForce;
          }  
 
+         public Rigidbody GetPlayerRigidbody()
+         {
+            return _playerRigidbody;
+         }
+
 
         #endregion
         

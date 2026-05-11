@@ -10,6 +10,10 @@ public class Consts
         public const string IS_SLIDING_ACTIVE = "IsSlidingActive";
     }
 
+public struct OtherAnimations
+    {
+        public const string IS_Spatula_Jumping = "IsSpatulaJumping";
+    }
     public static class WheatTypes
     {
         public const string GOLD_WHEAT = "GoldWheat";
