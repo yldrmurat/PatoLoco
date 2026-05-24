@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 public class StateController : MonoBehaviour
 {
@@ -18,4 +19,8 @@ public class StateController : MonoBehaviour
         return _currentPlayerState;
     }
 
+    internal object GetCurrnetState()
+    {
+        throw new NotImplementedException();
+    }
 }

@@ -1,10 +1,15 @@
+using System;
 using System.Runtime.CompilerServices;
 using JetBrains.Annotations;
 using UnityEngine;
 using UnityEngine.Rendering;
 
 public class PlayerController : MonoBehaviour
-{
+{   
+public event Action OnPlayerJumped;
+public event Action<PlayerState> OnPlayerStateChanged;
+
+
     [Header("References")]
     [SerializeField] private Transform _orientationTransform;
 
@@ -30,7 +35,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private LayerMask _groundLayer;
     [SerializeField] private float _groundDrag;
 
-    
+
    private StateController _stateController;
    private Rigidbody _playerRigidbody;
 
@@ -56,7 +61,7 @@ private void Update()
         SetInputs();
         SetStates();
         SetPlayerDrag();
-        limitPlayerSpeed();
+        LimitPlayerSpeed();
     }
 
 private void FixedUpdate()
@@ -81,14 +86,13 @@ private void FixedUpdate()
         
         }
 
-        else if (Input.GetKeyDown(_jumpKey) && _canJump && IsGrounded())
-        {
-            _canJump = false;
-            SetPlayerJumping();
-            Invoke(nameof(ResetJumping), _jumpCooldown);
-        }
-    }   
-
+ else if (Input.GetKeyDown(_jumpKey) && _canJump && IsGrounded())
+{
+    _canJump = false;
+    SetPlayerJumping();
+    Invoke(nameof(ResetJumping), 0.1f);
+}
+    }
     private void SetStates()
     {
        var movementDirection = GetMovementDirection();
@@ -109,9 +113,8 @@ private void FixedUpdate()
        if (newState != currentState)
        {
         _stateController.ChangeState(newState);
-       }          
-
-       Debug.Log(newState); 
+        OnPlayerStateChanged?.Invoke(newState);
+       }           
     }
     
 
@@ -143,21 +146,23 @@ private void FixedUpdate()
         };
     }
 
-private void limitPlayerSpeed()
+private void LimitPlayerSpeed()
+{
+    Vector3 flatVelocity = new Vector3(_playerRigidbody.linearVelocity.x, 0f, _playerRigidbody.linearVelocity.z);
+    
+    float speedLimit = Mathf.Max(_movementSpeed, 0f); // negatif olmasını engelle
+    
+    if (flatVelocity.magnitude > speedLimit)
     {
-        Vector3 flatvelocity = new Vector3(_playerRigidbody.linearVelocity.x, 0f, _playerRigidbody.linearVelocity.z); 
-        
-        if (flatvelocity.magnitude > _movementSpeed)
-        {
-            Vector3 limitedVelocity = flatvelocity.normalized * _movementSpeed;
-            _playerRigidbody.linearVelocity 
-              = new Vector3(limitedVelocity.x, _playerRigidbody.linearVelocity.y, limitedVelocity.z);
-        } 
-    } 
+        Vector3 limitedVelocity = flatVelocity.normalized * speedLimit;
+        _playerRigidbody.linearVelocity = new Vector3(limitedVelocity.x, _playerRigidbody.linearVelocity.y, limitedVelocity.z);
+    }
+}
     
 
     private void SetPlayerJumping()
     {
+        OnPlayerJumped?.Invoke();
         _playerRigidbody.linearVelocity = new Vector3(_playerRigidbody.linearVelocity.x, 0f, _playerRigidbody.linearVelocity.z);
        _playerRigidbody.AddForce(transform.up * _jumpForce, ForceMode.Impulse); 
     }
@@ -183,12 +188,12 @@ private void limitPlayerSpeed()
         return _isSliding;
         }
 
-       public void SetMovementSpeed(float Speed, float duration)
-        {
-            _movementSpeed += Speed;
-            Invoke (nameof(ResetMovementSpeed), duration);
-            
-        }
+  public void SetMovementSpeed(float Speed, float duration)
+{
+    CancelInvoke(nameof(ResetMovementSpeed));
+    _movementSpeed = Mathf.Max(_startingMovementSpeed + Speed, 0f); // sıfırın altına düşmesin
+    Invoke(nameof(ResetMovementSpeed), duration);
+}
 
     private void ResetMovementSpeed() 
     {

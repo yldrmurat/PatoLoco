@@ -1,6 +1,7 @@
 using UnityEngine;
+using UnityEngine.UI;
 
-public class Playerınteracton : MonoBehaviour
+public class PlayerInteraction : MonoBehaviour
 {
   private PlayerController _playerController;
 
@@ -10,12 +11,13 @@ public class Playerınteracton : MonoBehaviour
   }
 private void OnTriggerEnter(Collider other)
 {
-
-  if(other.gameObject.TryGetComponent<ICollectible>(out var collectible))
-  {
-    collectible.Collect();
-  }
- }
+    if(other.gameObject.TryGetComponent<ICollectible>(out var collectible))
+    {
+        // Collider'ı hemen kapat, Destroy beklemeden
+        other.enabled = false;
+        collectible.Collect();
+    }
+}
 
  private void OnCollisionEnter(Collision other)
  {
