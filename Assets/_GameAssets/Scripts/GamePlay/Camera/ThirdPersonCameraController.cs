@@ -1,8 +1,6 @@
-using Unity.Cinemachine;
-using UnityEditor.Experimental.GraphView;
 using UnityEngine;
 
-public class ThirdPersonCamera : MonoBehaviour
+public class ThirdPersonCameraController : MonoBehaviour
 {
     [Header("References")]
    [SerializeField] private Transform _playertransform;
@@ -14,6 +12,13 @@ public class ThirdPersonCamera : MonoBehaviour
 
     private void Update()
     {
+        if (GameManager.Instance.GetCurrentGameState() != GameState.play
+        && GameManager.Instance.GetCurrentGameState() != GameState.Resume)
+        {
+            return;
+        }
+
+        
         Vector3 viewDirection
          = _playervisualtransform.position - new Vector3 (transform.position.x, _playertransform.position.y, transform.position.z);
 

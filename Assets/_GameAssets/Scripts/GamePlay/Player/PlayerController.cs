@@ -58,6 +58,12 @@ private bool _isSliding;
 
 private void Update()
     {
+         if (GameManager.Instance.GetCurrentGameState() != GameState.play
+        && GameManager.Instance.GetCurrentGameState() != GameState.Resume)
+        {
+            return;
+        }
+
         SetInputs();
         SetStates();
         SetPlayerDrag();
@@ -66,6 +72,12 @@ private void Update()
 
 private void FixedUpdate()
     {
+         if (GameManager.Instance.GetCurrentGameState() != GameState.play
+        && GameManager.Instance.GetCurrentGameState() != GameState.Resume)
+        {
+            return;
+        }
+        
         SetPlayerMovement();
     }
 
