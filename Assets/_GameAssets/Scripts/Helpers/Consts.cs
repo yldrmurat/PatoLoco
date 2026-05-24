@@ -1,6 +1,10 @@
 using UnityEngine;
 public static class Consts
 {
+    public struct SceneNames
+    {
+      public const string GAME_SCENE = "SampleScene";
+    } 
     public static class PlayerAnimations
     {
         public const string IS_MOVING = "IsMoving";
